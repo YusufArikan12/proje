@@ -21,6 +21,10 @@ proje/
 ├── project.ipynb                    # Main end-to-end executed Jupyter Notebook
 ├── report.pdf                       # Technical report (max 4 pages)
 ├── DEFENSE_QA_GUIDE.md              # Notes for video presentation & Week 15 oral exam
+├── presentation.html                # Interactive presentation slides
+├── output/
+│   └── pdf/
+│       └── video_presentation_plan_en_tr.pdf # English script with Turkish recording cues
 ├── src/
 │   └── utils.py                     # Prompting, Ollama calls, JSON cleaning, Turkish matching, evaluation
 ├── scripts/
@@ -29,12 +33,15 @@ proje/
 │   ├── run_experiments.py           # Runs 120-sample x 2 settings x 2 temperatures benchmark
 │   ├── run_defense_experiments.py   # Runs empirical experiments for Defense Questions A-G
 │   ├── live_tests_demo.py           # Live video demo (settings, temperatures, 5 unseen samples)
+│   ├── video_defense_demo.py        # Fast empirical proofs for selected defense questions
 │   ├── generate_charts.py           # Generates matplotlib/seaborn charts for notebook & report
 │   └── generate_report.py           # Builds report.pdf (<= 4 pages) from real experimental results
 ├── data/
 │   ├── README.md                    # Annotation rules & Turkish matching specification
 │   ├── tr_news_train_500.csv
+│   ├── tr_news_dev_15.csv
 │   ├── tr_news_dev_15_gold.csv
+│   ├── tr_news_test_120.csv
 │   └── tr_news_test_120_gold.csv
 └── results/
     ├── reproducibility.json
@@ -46,18 +53,33 @@ proje/
 
 ## Quick Start
 ```powershell
-# 1. Start Ollama server (if not running)
+# Terminal 1: start Ollama if it is not already running
 ollama serve
+```
 
-# 2. Activate virtual environment
+In a second terminal, from the project folder:
+
+```powershell
+# 1. Create and activate a virtual environment
+py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 
-# 3. Run main 120-sample evaluation (prompt-only vs schema-constrained, T=0.0 & T=1.0)
+# 2. Install Python dependencies
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+
+# 3. Pull the model (Ollama must be running)
+ollama pull qwen2.5:7b
+
+# 4. Run main 120-sample evaluation (prompt-only vs schema-constrained, T=0.0 & T=1.0)
 python scripts/run_experiments.py
 
-# 4. Run empirical defense experiments (A-G)
+# 5. Run empirical defense experiments (A-G)
 python scripts/run_defense_experiments.py
 
-# 5. Run live demo (for video presentation)
+# 6. Run live demo (for video presentation)
 python scripts/live_tests_demo.py
 ```
+
+The `.venv` directory is intentionally not included in the repository; create it with the commands above. If Ollama is already running as a background service, skip the first-terminal command.
+
