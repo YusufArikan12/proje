@@ -1,0 +1,14 @@
+ollama>=0.4.0
+pandas>=2.0.0
+numpy>=1.26.0
+scikit-learn>=1.5.0
+jsonschema>=4.20.0
+tqdm>=4.66.0
+matplotlib>=3.8.0
+seaborn>=0.13.0
+datasets>=3.0.0
+transformers>=4.45.0
+ipykernel>=6.29.0
+nbformat>=5.10.0
+nbconvert>=7.16.0
+fpdf2>=2.8.0

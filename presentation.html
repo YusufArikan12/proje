@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Project I — Structured JSON Extraction (Presentation)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #38bdf8;
+      --accent2: #34d399;
+      --warn: #fbbf24;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .deck {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 48px;
+    }
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1120px;
+      background: var(--card);
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 36px 44px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .slide.active { display: block; }
+    .tag {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--bg);
+      background: var(--accent);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    h1 { font-size: 34px; margin-bottom: 12px; color: #fff; }
+    h2 { font-size: 26px; margin-bottom: 18px; color: var(--accent); }
+    ul { margin-left: 22px; line-height: 1.65; font-size: 20px; }
+    li { margin-bottom: 10px; }
+    code {
+      background: #0b1220;
+      color: var(--accent2);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-family: Consolas, monospace;
+      font-size: 0.9em;
+    }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+    .box {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+    .box h3 { color: var(--warn); font-size: 18px; margin-bottom: 10px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 16px; }
+    th, td { border: 1px solid #334155; padding: 8px 10px; text-align: center; }
+    th { background: #0f172a; color: var(--accent); }
+    td:first-child, th:first-child { text-align: left; }
+    img { max-width: 100%; border-radius: 10px; background: #fff; padding: 6px; }
+    .footer {
+      height: 52px;
+      background: #0b1220;
+      border-top: 1px solid #334155;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .btns button {
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid #475569;
+      padding: 6px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-left: 8px;
+      font-size: 14px;
+    }
+    .btns button:hover { border-color: var(--accent); color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="deck">
+    <!-- Slide 1 -->
+    <section class="slide active">
+      <span class="tag">Project I — Overview</span>
+      <h1>Structured Information Extraction from Turkish News</h1>
+      <p style="color: var(--muted); font-size: 19px; margin-bottom: 22px;">
+        Prompt-Only vs Schema-Constrained JSON Decoding with Local Ollama
+      </p>
+      <div class="grid2">
+        <div class="box">
+          <h3>Reproducibility Setup</h3>
+          <ul>
+            <li>Model: <code>qwen2.5:7b</code> (7.6B, <code>Q4_K_M</code>, 4.7 GB)</li>
+            <li>Runtime: Ollama <code>0.40.12</code> (0 Cloud APIs)</li>
+            <li>GPU: RTX 4060 Laptop (8188 MiB VRAM)</li>
+            <li>Params: <code>seed=42</code>, <code>num_ctx=2048</code>, <code>T=0.0 / 1.0</code></li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>Dataset & Gold Labels</h3>
+          <ul>
+            <li>Source: <code>batubayk/TR-News</code> (5 balanced classes)</li>
+            <li>Eval set: 120 test articles (24/class)</li>
+            <li>Manual NER: 280 PER / ORG / LOC entities</li>
+            <li>Turkish matching: <code>İ→i</code>, <code>I→ı</code> before <code>.lower()</code></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 2 -->
+    <section class="slide">
+      <span class="tag">Main Results (n = 120)</span>
+      <h2>Prompt-Only vs Schema-Constrained Metrics</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Setting (Temp)</th><th>Raw JSON</th><th>Clean JSON</th><th>Schema OK</th>
+            <th>Cls Acc</th><th>Cls F1</th><th>Ent Exact F1</th><th>Ent Partial F1</th><th>Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>prompt-only (T=0.0)</td><td>0.0%</td><td>100.0%</td><td>100.0%</td><td>86.7%</td><td>86.6%</td><td>71.5%</td><td>79.3%</td><td>2.34s</td></tr>
+          <tr><td>prompt-only (T=1.0)</td><td>0.0%</td><td>100.0%</td><td>100.0%</td><td>86.7%</td><td>86.5%</td><td>71.6%</td><td>79.0%</td><td>1.10s</td></tr>
+          <tr><td>schema-constrained (T=0.0)</td><td>100.0%</td><td>100.0%</td><td>100.0%</td><td>85.8%</td><td>85.9%</td><td>71.7%</td><td>78.8%</td><td>0.98s</td></tr>
+          <tr><td>schema-constrained (T=1.0)</td><td>100.0%</td><td>100.0%</td><td>100.0%</td><td>85.8%</td><td>85.9%</td><td>72.9%</td><td>80.3%</td><td>1.06s</td></tr>
+        </tbody>
+      </table>
+      <div class="grid2" style="margin-top: 18px;">
+        <img src="results/figures/fig1_format_validity.png" alt="Format validity" />
+        <img src="results/figures/fig2_task_performance.png" alt="Task performance" />
+      </div>
+    </section>
+
+    <!-- Slide 3 -->
+    <section class="slide">
+      <span class="tag">Section A — Code & Results (1–2)</span>
+      <h2>A1: Line Removal &nbsp;|&nbsp; A2: Rejected AI Suggestions</h2>
+      <div class="grid2">
+        <div class="box">
+          <h3>A1 — Critical Cleaning Line (Demo)</h3>
+          <ul>
+            <li>Line: <code>re.sub(r"```(?:json)?\s*", "", txt)</code></li>
+            <li>Removes markdown code fences added in prompt-only</li>
+            <li>Without it: Raw parse drops <code>100% → 0%</code></li>
+            <li>Also in <code>turkish_lower</code>: <code>İ→i</code>, <code>I→ı</code></li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>A2 — What We Rejected & Why</h3>
+          <ul>
+            <li>Rejected <code>savasy/ttc4900</code>: pre-lowercased + underscores breaks realistic Turkish NER & <code>İ/I</code> testing</li>
+            <li>Rejected legacy <code>format="json"</code> string: used <code>format=RESPONSE_SCHEMA</code> dict for strict enum enforcement</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 4 -->
+    <section class="slide">
+      <span class="tag">Section A — Code & Results (3–4)</span>
+      <h2>A3: Surprising Findings &nbsp;|&nbsp; A4: Effect of <code>format</code></h2>
+      <div class="grid2">
+        <div class="box">
+          <h3>A3 — Surprising Results</h3>
+          <ul>
+            <li>TR prompt + "no markdown": <code>0%</code> raw JSON (120/120 had <code>```json</code>)</li>
+            <li>Same prompt in EN (Exp F4): <code>100%</code> raw JSON</li>
+            <li>CoT-before-JSON (Exp F5): Cls Acc <code>90% → 100%</code>, 3x slower (<code>2.92s</code>)</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>A4 — With vs Without <code>format</code></h3>
+          <ul>
+            <li>Raw JSON: <code>0% → 100%</code>; latency faster (<code>2.34s → 0.98s</code>)</li>
+            <li>Accuracy changes too: <code>2/120</code> categories & <code>16/120</code> entity lists differed at <code>T=0</code></li>
+            <li>Why: Token masking shifts probabilities & KV-cache states</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 5 -->
+    <section class="slide">
+      <span class="tag">Sections B & C — Attention & Parameters</span>
+      <h2>B2: Prompt Length vs Latency &nbsp;|&nbsp; C2: Determinism at T=0</h2>
+      <div class="grid2">
+        <div class="box">
+          <h3>B2 — Attention & Prompt Length</h3>
+          <ul>
+            <li>0-shot (<code>363</code> tok): <code>0.94s</code></li>
+            <li>3-shot (<code>780</code> tok): <code>0.80s</code> (shorter output: <code>40→33</code> tok)</li>
+            <li>6-shot (<code>1211</code> tok): <code>1.70s</code> (O(L²) prefill dominates)</li>
+          </ul>
+          <img src="results/figures/fig3_defense_comparisons.png" alt="Defense comparisons" style="margin-top: 10px;" />
+        </div>
+        <div class="box">
+          <h3>C2 — Determinism at T=0</h3>
+          <ul>
+            <li>5/5 repeated prompts: <code>100%</code> identical outputs</li>
+            <li>Why drift can still happen on other setups:</li>
+            <li>Floating-point non-associativity in parallel GPU kernels</li>
+            <li>Fixing <code>seed=42</code> ensures reproducibility</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 6 -->
+    <section class="slide">
+      <span class="tag">Sections D & E — Quantization & Tokenization</span>
+      <h2>D2: Quantization & Models &nbsp;|&nbsp; E2: Turkish Tokenizer (Demo)</h2>
+      <div class="grid2">
+        <div class="box">
+          <h3>D2 — Precision & Model Size</h3>
+          <ul>
+            <li><code>Q4_K_M</code> (~4.7 GB) fits RTX 4060 8 GB VRAM + KV-cache</li>
+            <li><code>F16</code> (~13 GB) overflows VRAM → CPU offload</li>
+            <li>20-sample test: <code>llama3.2:3b</code> (80% Acc, 50.8% Ent F1) vs <code>qwen2.5:7b</code> (90% Acc, 70.6% Ent F1)</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>E2 — <code>kitaplarımızdan</code> Split</h3>
+          <ul>
+            <li>Tokenizer: <code>Qwen/Qwen2.5-7B-Instruct</code></li>
+            <li>4 tokens: <code>['kit', 'ap', 'larımız', 'dan']</code></li>
+            <li>IDs: <code>[8226, 391, 129545, 35155]</code></li>
+            <li>5 parallel TR/EN sentences: <code>116</code> TR vs <code>69</code> EN tokens</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 7 -->
+    <section class="slide">
+      <span class="tag">Sections F & G — Prompting & Classical ML</span>
+      <h2>F1: 0-Shot vs 3-Shot &nbsp;|&nbsp; G2: 10 Labels vs LLM (Demo)</h2>
+      <div class="grid2">
+        <div class="box">
+          <h3>F1 — Few-Shot (20 Samples, Dev Examples)</h3>
+          <ul>
+            <li>0-shot Ent Partial F1: <code>71.4%</code></li>
+            <li>3-shot Ent Partial F1: <code>77.9%</code> (+6.5 pts)</li>
+            <li>Selected balanced classes from held-out <code>dev</code> split</li>
+            <li>3-shot calibrates concise entity boundaries</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>G2 — Low-Data Regime (10 Labels)</h3>
+          <ul>
+            <li><code>TF-IDF + LR</code> (10 labels, 2/class): <code>30.8%</code> Acc</li>
+            <li><code>TF-IDF + LR</code> (500 labels): <code>79.2%</code> Acc (no NER)</li>
+            <li><code>Qwen2.5-7B</code> (0 train labels): <code>85.8%</code> Acc + <code>80.3%</code> Ent Partial F1</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="footer">
+    <div>Use <b>←</b> / <b>→</b> arrow keys or buttons &nbsp;|&nbsp; <i>Keywords only — speak naturally in English</i></div>
+    <div id="counter">Slide 1 / 7</div>
+    <div class="btns">
+      <button onclick="prev()">← Prev</button>
+      <button onclick="next()">Next →</button>
+    </div>
+  </div>
+
+  <script>
+    const slides = document.querySelectorAll(".slide");
+    let idx = 0;
+    function show(i) {
+      idx = Math.max(0, Math.min(slides.length - 1, i));
+      slides.forEach((s, k) => s.classList.toggle("active", k === idx));
+      document.getElementById("counter").textContent = `Slide ${idx + 1} / ${slides.length}`;
+    }
+    function next() { show(idx + 1); }
+    function prev() { show(idx - 1); }
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === " ") next();
+      if (e.key === "ArrowLeft") prev();
+    });
+  </script>
+</body>
+</html>

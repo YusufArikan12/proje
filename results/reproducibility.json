@@ -1,0 +1,16 @@
+{
+  "model_name": "qwen2.5:7b",
+  "parameter_size": "7.6B",
+  "quantization_level": "Q4_K_M",
+  "ollama_version": "ollama version is 0.40.12",
+  "python_version": "3.14.3",
+  "os": "Windows-11-10.0.26300-SP0",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU, 8188 MiB",
+  "seed": 42,
+  "num_ctx": 2048,
+  "temperatures": [
+    0.0,
+    1.0
+  ],
+  "model_details": "parent_model='' format='gguf' family='qwen2' families=['qwen2'] parameter_size='7.6B' quantization_level='Q4_K_M'"
+}
