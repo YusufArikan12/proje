@@ -24,7 +24,8 @@ proje/
 ├── presentation.html                # Interactive presentation slides
 ├── output/
 │   └── pdf/
-│       └── video_presentation_plan_en_tr.pdf # English script with Turkish recording cues
+│       ├── video_presentation_plan_en_tr.pdf # English script with Turkish recording cues
+│       └── defense_all_questions_en_tr.pdf   # A–G defense Q&A with Turkish explanations
 ├── src/
 │   └── utils.py                     # Prompting, Ollama calls, JSON cleaning, Turkish matching, evaluation
 ├── scripts/
@@ -82,4 +83,3 @@ python scripts/live_tests_demo.py
 ```
 
 The `.venv` directory is intentionally not included in the repository; create it with the commands above. If Ollama is already running as a background service, skip the first-terminal command.
-
